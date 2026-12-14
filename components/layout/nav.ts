@@ -13,6 +13,7 @@ import {
   Compass,
   Map,
   ListChecks,
+  ShieldCheck,
 } from "lucide-react";
 
 export interface NavItem {
@@ -58,6 +59,7 @@ export const NAV_GROUPS: NavGroup[] = [
   {
     label: "Admin",
     items: [
+      { label: "Permit rules", href: "/permit-rules", icon: ShieldCheck },
       { label: "Municipalities", href: "/municipalities", icon: Building2 },
       { label: "Early Access", href: "/early-access", icon: MailPlus },
       { label: "Emails", href: "/emails", icon: Mail },
