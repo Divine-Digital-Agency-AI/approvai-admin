@@ -543,7 +543,7 @@ export default function PermitRulesPage() {
                     <div className="grid gap-4 sm:grid-cols-2">
                       <div>
                         <label htmlFor="rule-when" className={LABEL}>When it applies</label>
-                        <input id="rule-when" className={FIELD} value={form.when} onChange={set("when")} placeholder="always, or the condition" maxLength={200} />
+                        <input id="rule-when" className={FIELD} value={form.when} onChange={set("when")} placeholder="always, or the condition" maxLength={300} />
                       </div>
                       <div>
                         <label htmlFor="rule-who" className={LABEL}>Who provides it</label>
@@ -562,11 +562,12 @@ export default function PermitRulesPage() {
                     </div>
                     <div>
                       <label htmlFor="rule-source-date" className={LABEL}>Source date</label>
-                      <input id="rule-source-date" type="date" className={FIELD} value={form.source_date} onChange={set("source_date")} />
+                      <input id="rule-source-date" className={FIELD} value={form.source_date} onChange={set("source_date")} placeholder="YYYY-MM-DD or YYYY-MM" inputMode="numeric" maxLength={10} />
                     </div>
                   </div>
                   <p className="text-xs text-gray-500 dark:text-gray-400">
-                    The source date is the date printed on the document, or the day the rule took effect.
+                    The source date is the date printed on the document, or the day the rule took effect. When the
+                    document prints only a month, write the month, like 2026-01.
                   </p>
                 </>
               )}
