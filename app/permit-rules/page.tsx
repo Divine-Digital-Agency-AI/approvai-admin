@@ -25,6 +25,7 @@ import {
   type RuleList,
   type RuleState,
 } from "@/lib/permit-rules";
+import FormsTab from "./FormsTab";
 
 /**
  * Permit rules (Brian, 14 Dec 2026). Requirements change, so a rule every customer sees must come from a verified
@@ -32,7 +33,7 @@ import {
  * source and its date, or rejects it with the reason. Nothing else changes the shared lists.
  */
 
-type Tab = "waiting" | "rules" | "history";
+type Tab = "waiting" | "rules" | "forms" | "history";
 
 type Deciding =
   | { kind: "approve"; proposal: Proposal }
@@ -99,6 +100,7 @@ export default function PermitRulesPage() {
   const [form, setForm] = useState<RuleForm>(EMPTY_FORM);
   const [boxError, setBoxError] = useState("");
   const [saving, setSaving] = useState(false);
+  const [formsWaiting, setFormsWaiting] = useState(0);
 
   useEffect(() => {
     if (!loading && !admin) router.push("/login");
@@ -198,6 +200,7 @@ export default function PermitRulesPage() {
   const tabs: { id: Tab; label: string; count?: number }[] = [
     { id: "waiting", label: "Waiting", count: waiting.length },
     { id: "rules", label: "Rules" },
+    { id: "forms", label: "Forms", count: formsWaiting },
     { id: "history", label: "History" },
   ];
 
@@ -435,6 +438,9 @@ export default function PermitRulesPage() {
           ))}
         </div>
       )}
+
+      {/* Always mounted once signed in, so the tab shows how many forms wait; it draws nothing while another tab is open. */}
+      {admin && <FormsTab hidden={tab !== "forms"} onWaiting={setFormsWaiting} />}
 
       {tab === "history" && (
         <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 overflow-x-auto">
