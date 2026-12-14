@@ -6,6 +6,7 @@ import { adminFetch } from "@/lib/admin-api";
 import Button from "@/components/shared/Button";
 import {
   aboutWords,
+  boxWords,
   checkWords,
   formDay,
   formState,
@@ -57,6 +58,7 @@ function VersionLine({
   onOpen: (version: FormVersion) => void;
   children?: React.ReactNode;
 }) {
+  const boxes = boxWords(version);
   return (
     <div className="flex flex-wrap items-start justify-between gap-3 py-3">
       <div className="min-w-0 space-y-1">
@@ -76,6 +78,11 @@ function VersionLine({
             : ""}
           {version.decision_note ? ` Note: ${version.decision_note}` : ""}
         </p>
+        {boxes && (
+          <p className={`text-xs ${boxes.warn ? "text-amber-700 dark:text-amber-400 font-medium" : "text-gray-500 dark:text-gray-400"}`}>
+            {boxes.text}
+          </p>
+        )}
       </div>
       <div className="flex flex-wrap items-center gap-2">
         <Button variant="outline" size="sm" disabled={busy} onClick={() => onOpen(version)} icon={<FileText className="w-4 h-4" aria-hidden />}>
