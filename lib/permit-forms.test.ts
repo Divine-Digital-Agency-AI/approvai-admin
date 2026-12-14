@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
   aboutWords,
+  boxWords,
   checkWords,
   formState,
   groupForms,
@@ -47,6 +48,19 @@ test("a form is described by what the file says about itself", () => {
   assert.equal(aboutWords(version({ revision: "Revised 09/15/2026", pages: 1, fillable_fields: 38 })), "Revised 09/15/2026 · 1 page · 38 boxes to fill in · 274 KB");
   assert.equal(aboutWords(version({ bytes: 1497801, pages: 2 })), "No revision printed on the form · 2 pages · 1.4 MB");
   assert.equal(sizeWords(0), "");
+});
+
+test("a waiting version says what it means for Ant's prefill", () => {
+  assert.equal(boxWords(version({})), null);
+  assert.equal(boxWords(version({ status: "approved", boxes: { added: [], removed: [] } })), null);
+  assert.deepEqual(boxWords(version({ boxes: { added: [], removed: [] } })), {
+    text: "Same boxes as the version in use. Ant's prefill works with it as it is.",
+    warn: false,
+  });
+  assert.equal(boxWords(version({ boxes: { added: ["Amount of bond"], removed: [] } }))?.warn, false);
+  const renamed = boxWords(version({ boxes: { added: ["Owner information Name"], removed: ["Owners Phone", "Email 1"] } }));
+  assert.equal(renamed?.warn, true);
+  assert.match(renamed?.text ?? "", /^2 boxes of the version in use are gone or renamed\. Ant's prefill must be matched/);
 });
 
 test("a form needs its place, its name and an https link before it is fetched", () => {

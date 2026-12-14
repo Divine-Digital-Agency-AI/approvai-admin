@@ -25,6 +25,8 @@ export interface FormVersion {
   checked_at?: string | null;
   check_result?: "same" | "changed" | "unreachable" | null;
   created_at?: string | null;
+  /** On a waiting version when another is in use: how its boxes differ from that one's. */
+  boxes?: { added: string[]; removed: string[] } | null;
 }
 
 export interface FormGroup {
@@ -88,6 +90,25 @@ export function checkWords(version: FormVersion): string {
   if (version.check_result === "same") return `Same as the official file, checked ${when}`;
   if (version.check_result === "changed") return `The official site has a different file, seen ${when}`;
   return `The official site could not be reached on ${when}`;
+}
+
+/**
+ * What a waiting version means for Ant's prefill, which writes into the boxes by name. `warn` when boxes were renamed
+ * or removed: the prefill must be matched to the new form before this version is approved, or Ant keeps the old one.
+ */
+export function boxWords(version: FormVersion): { text: string; warn: boolean } | null {
+  if (version.status !== "pending" || !version.boxes) return null;
+  const { added, removed } = version.boxes;
+  if (removed.length === 0 && added.length === 0) {
+    return { text: "Same boxes as the version in use. Ant's prefill works with it as it is.", warn: false };
+  }
+  if (removed.length === 0) {
+    return { text: `${added.length} new ${added.length === 1 ? "box" : "boxes"}; every box Ant fills in is still there.`, warn: false };
+  }
+  return {
+    text: `${removed.length} ${removed.length === 1 ? "box" : "boxes"} of the version in use ${removed.length === 1 ? "is" : "are"} gone or renamed. Ant's prefill must be matched to this form first; until then Ant keeps filling in the earlier one.`,
+    warn: true,
+  };
 }
 
 export function sizeWords(bytes: number): string {
