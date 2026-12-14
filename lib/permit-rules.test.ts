@@ -28,7 +28,11 @@ test("a rule cannot be approved without its official source and that source's da
   assert.equal(whyNotApprovable("verify", { ...FILLED, source_url: "", source_title: "Permitting Guideline" }, TODAY), "");
   assert.match(whyNotApprovable("change", { ...FILLED, source_date: "" }, TODAY), /date of the source/);
   assert.match(whyNotApprovable("add", { ...FILLED, source_url: "capecoral.gov/page" }, TODAY), /https/);
-  assert.match(whyNotApprovable("add", { ...FILLED, source_date: "2026-02-30" }, TODAY), /real day/);
+  assert.match(whyNotApprovable("add", { ...FILLED, source_date: "2026-02-30" }, TODAY), /YYYY-MM-DD/);
+  assert.equal(whyNotApprovable("add", { ...FILLED, source_date: "2026-01" }, TODAY), "", "a month-only source date");
+  assert.match(whyNotApprovable("add", { ...FILLED, source_date: "2026-13" }, TODAY), /YYYY-MM-DD/);
+  assert.match(whyNotApprovable("add", { ...FILLED, source_date: "2027-01" }, TODAY), /future/);
+  assert.equal(whyNotApprovable("add", { ...FILLED, source_date: "2026-12" }, TODAY), "", "this month is not the future");
   assert.match(whyNotApprovable("add", { ...FILLED, source_date: "2027-01-01" }, TODAY), /future/);
   assert.match(whyNotApprovable("add", { ...FILLED, name: " " }, TODAY), /name/);
 });
@@ -80,6 +84,7 @@ test("the count leaves out what customers never see", () => {
 
 test("days read plainly", () => {
   assert.equal(plainDay("2026-03-01"), "1 Mar 2026");
+  assert.equal(plainDay("2026-01"), "Jan 2026");
   assert.equal(plainDay("2026-12-14T09:30:00+00:00"), "14 Dec 2026");
   assert.equal(plainDay(""), "");
   assert.equal(plainDay("soon"), "");

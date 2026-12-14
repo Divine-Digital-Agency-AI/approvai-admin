@@ -121,6 +121,11 @@ function isDay(text: string): boolean {
   return !Number.isNaN(day.getTime()) && day.toISOString().slice(0, 10) === text;
 }
 
+/** A source that prints only its month ("Revised January 2026") is kept as 2026-01; no day is made up. */
+function isMonth(text: string): boolean {
+  return /^\d{4}-(0[1-9]|1[0-2])$/.test(text);
+}
+
 /**
  * Why this cannot be approved yet, in words for the admin; "" when it can. The API checks the same things again, so this
  * only saves a round trip.
@@ -131,8 +136,10 @@ export function whyNotApprovable(change: ProposalChange, form: RuleForm, today =
   const title = form.source_title.trim();
   const day = form.source_date.trim();
   if (link && !/^https?:\/\//i.test(link)) return "The source link must start with https://.";
-  if (day && !isDay(day)) return "The source date must be a real day.";
-  if (day && day > today.toISOString().slice(0, 10)) return "The source date cannot be in the future.";
+  if (day && !isDay(day) && !isMonth(day)) {
+    return "Write the source date as YYYY-MM-DD, or YYYY-MM when the source prints only a month.";
+  }
+  if (day && day > today.toISOString().slice(0, day.length)) return "The source date cannot be in the future.";
   if (change === "remove") {
     return link || title || form.note.trim() ? "" : "Give the official source or a note saying why it is removed.";
   }
@@ -174,9 +181,12 @@ export function verifiedCount(list: Pick<RuleList, "items">): string {
   return `${shown.filter((i) => i.is_verified).length} of ${shown.length} verified`;
 }
 
-/** A day as "14 Dec 2026", or "" when there is none. */
+/** A day as "14 Dec 2026", a month-only source date ("2026-01") as "Jan 2026", or "" when there is none. */
 export function plainDay(value: string | null | undefined): string {
   if (!value) return "";
+  if (isMonth(value)) {
+    return new Date(`${value}-01T00:00:00Z`).toLocaleDateString("en-GB", { month: "short", year: "numeric", timeZone: "UTC" });
+  }
   const day = new Date(value.length === 10 ? `${value}T00:00:00Z` : value);
   if (Number.isNaN(day.getTime())) return "";
   return day.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
